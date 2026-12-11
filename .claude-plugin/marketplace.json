@@ -1,0 +1,11 @@
+{
+  "name": "fabrik-skills",
+  "owner": { "name": "Fabrik" },
+  "plugins": [
+    {
+      "name": "fabrik",
+      "source": "./",
+      "description": "Fabrik skill plus its MCP server: answer whether one service's event can trigger another, then build, test and ship the workflow."
+    }
+  ]
+}

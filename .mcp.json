@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "fabrik": {
+      "type": "http",
+      "url": "https://app.fbrk.cloud/api/mcp"
+    }
+  }
+}

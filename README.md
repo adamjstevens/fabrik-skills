@@ -1,0 +1,51 @@
+# Fabrik skills
+
+A Claude Code plugin for [Fabrik](https://app.fbrk.cloud), the webhook workflow tool. It gives coding agents two things:
+
+- **The `fabrik` skill.** Answers "when X happens, can we do Y?" and walks the agent through building, testing and shipping the workflow.
+- **The Fabrik MCP server** at `https://app.fbrk.cloud/api/mcp`, with 29 tools covering workflows, branches, tests, merges, rollbacks and environment variables.
+
+## Install
+
+In Claude Code:
+
+```
+/plugin marketplace add adamjstevens/fabrik-skills
+/plugin install fabrik@fabrik-skills
+```
+
+The first tool call opens Fabrik in the browser. Sign in, pick an organisation and allow access. Disconnect any time from Account › Connected agents.
+
+MCP server only, without the skill:
+
+```
+claude mcp add --transport http fabrik https://app.fbrk.cloud/api/mcp
+```
+
+Other agents that support remote MCP servers with OAuth can use the same URL. Fabrik accepts Client ID Metadata Documents and dynamic client registration.
+
+## Try it
+
+- "Can we start a Claude scheduled task when a Linear issue gets created or updated?"
+- "Post to #eng in Slack when a PR is merged in our API repo."
+- "Why did the last run of the Stripe workflow fail?"
+
+## What the agent can and can't do
+
+- It works on branches and tests there. Merging, rolling back, testing on main and setting Production values need your yes in the chat.
+- Test runs are real. The skill tells the agent to switch off side effects first.
+- It can't manage members, billing or templates.
+
+## Layout
+
+```
+.claude-plugin/plugin.json        plugin manifest
+.claude-plugin/marketplace.json   marketplace entry
+.mcp.json                         the Fabrik MCP server
+skills/fabrik/SKILL.md            when to use it and the build loop
+skills/fabrik/references/         feasibility, building, testing, senders, recipes
+```
+
+## Licence
+
+MIT

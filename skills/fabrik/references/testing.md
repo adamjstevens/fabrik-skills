@@ -1,0 +1,45 @@
+# Testing and debugging
+
+## Where tests run
+
+- On the branch you name, with Preview env vars and the branch's action switches.
+- On `main` with Production env vars, only with `confirm_production: true` after the person agrees.
+- Test runs skip signature checks, dedupe, rate limits and the queue. Listener conditions still apply.
+- HTTP and LLM calls are real. Switch off side effects first with `set_action_enabled`.
+
+## Ways to start a run
+
+| Tool | Use when |
+| - | - |
+| `send_test_request` | No real traffic yet. Build the body from the sender's documented example payload, with lower-case header names. |
+| `emit_event` `emit` on the listener | Replay a real request. `list_events` on the listener with `source: production` lists live ones, and a branch can replay them. |
+| `emit_event` `rerun` | You changed an action's config and want to run it again on the same upstream data. |
+| `emit_event` `custom` | Test one downstream action with a hand-written output. Pass `lineage_event_id` so upstream references resolve. |
+
+All of them wait up to `wait_seconds` (default 30) and return the execution.
+
+## Reading an execution
+
+- `status`: `succeeded`, `partial` (some path failed), `failed`, `filtered` (listener conditions didn't match; see `conditionsTrace`), `running` (call `get_execution` with `wait_seconds`).
+- Each event: `action`, `status` (`succeeded`, `failed`, `disabled`), `handle` on conditions, `input` (fields after Liquid), `output`, `error`, `warnings`.
+- `disabled` means the action's switch is off on that deployment; the path stopped there on purpose.
+- A condition that took `false` with nothing on its false edge ends the path quietly. That is success, not failure.
+- Large payloads are truncated; `get_event` returns one in full.
+
+## Common failures
+
+| Symptom | Cause | Fix |
+| - | - | - |
+| `No action is called x` | Typo in a slug, or the action was renamed | `get_graph`, fix the reference |
+| `Env var X isn't set in preview` | Missing Preview value | `set_env_var` with `preview` |
+| Field rendered empty, warning "isn't upstream" | Reads an action on another path | Reconnect, or move the field |
+| Field rendered empty, warning "doesn't exist" | Wrong payload path | `get_event` on the listener event and check the real shape |
+| Run `filtered` | Listener conditions didn't match | Read `conditionsTrace`; compare with the real payload |
+| HTTP 401/403 from the target | Wrong token or header | Check `input.headers` on the event (secrets show as `***`) |
+| HTTP 4xx about the body | Wrong JSON shape | Check `input.body`; remember single-expression values keep their type |
+| Live requests `rejected` | Signature secret or header wrong | Check the listener's `signature` and the secret in the right environment |
+
+## Live traffic
+
+- Before the first merge, live requests to the initial branch's URL run that branch with Preview env vars.
+- `list_executions` with `source: production` and `mode: live` shows real runs after merging.
