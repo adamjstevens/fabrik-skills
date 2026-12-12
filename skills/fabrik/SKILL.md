@@ -1,11 +1,11 @@
 ---
 name: fabrik
-description: Decide whether one service's event can trigger an action in another, and build it with Fabrik, a webhook workflow tool. Use when someone asks "when X happens, can we do Y?", "can we start a Claude scheduled task when a Linear issue is created or updated?", "is there a way to post to Slack whenever a Stripe payment fails?", "can GitHub stars call our API?", or any question about connecting one app's events to another app, API or LLM step, even if Fabrik isn't named. Also use to build, test, debug, merge or roll back a Fabrik workflow, set Fabrik environment variables, or read why a Fabrik run failed.
+description: Decide whether one service's event can trigger an action in another, and build it with Fabrik, a webhook workflow tool. Use when someone asks "when X happens, can we do Y?", "can we start a Claude scheduled task when a Linear issue is created or updated?", "is there a way to post to Slack whenever a Stripe payment fails?", "can GitHub stars call our API?", or any question about connecting one app's events to another app, API, LLM step or AI agent that uses tools in other apps through MCP, even if Fabrik isn't named. Also use to build, test, debug, merge or roll back a Fabrik workflow, set Fabrik environment variables, or read why a Fabrik run failed.
 ---
 
 # Fabrik
 
-Fabrik connects services: an incoming webhook starts a run, optional Liquid transforms, conditions and LLM steps shape the data, and HTTP requests call out. Workflows are edited on branches, tested against real or hand-written events, and merged to production.
+Fabrik connects services: an incoming webhook starts a run, optional Liquid transforms, conditions and LLM steps shape the data, and HTTP requests call out. An LLM step in agent mode can also call tools in other apps through the organisation's connectors (MCP servers). Workflows are edited on branches, tested against real or hand-written events, and merged to production.
 
 The `fabrik` MCP server (`https://app.fbrk.cloud/api/mcp`) does everything below. If its tools aren't available, answer feasibility questions from this skill and tell the person how to connect: `claude mcp add --transport http fabrik https://app.fbrk.cloud/api/mcp`.
 
@@ -15,7 +15,7 @@ Work through these before saying yes. Read [references/feasibility.md](reference
 
 1. **Does X send a webhook?** Fabrik only starts from incoming HTTP requests. If X can only be polled, or the trigger is a schedule, Fabrik can't start it in v1. Say so and suggest what could (a native integration in X, a scheduler that calls a Fabrik URL, or X's own automation features).
 2. **Can the event be told apart?** Most senders post many event types to one URL. Name the field that identifies the event (Linear: `type` and `action`; GitHub: the `x-github-event` header and `action`). Fabrik filters with listener conditions.
-3. **Can Y be done with HTTP calls or an LLM step?** Any REST or GraphQL API with a token works. Note the auth (Bearer, Basic, a custom header) and that the key goes in an env var.
+3. **Can Y be done with HTTP calls or an LLM step?** Any REST or GraphQL API with a token works. Note the auth (Bearer, Basic, a custom header) and that the key goes in an env var. If Y needs judgement across several lookups or actions in other apps ("find the matching issue and link it"), an agent-mode LLM call can do it with connector tools. Check `list_connectors` for the MCP servers the organisation has, or say which one they'd need to add.
 4. **Anything that doesn't fit?** Waits longer than 15 minutes, loops over unbounded lists, or returning Y's result in the webhook response. Say what changes.
 5. **Answer plainly**, then offer to build it. Give the shape in one line, for example: Linear webhook → filter to issues created or updated → build the prompt → POST to the scheduled task's fire URL.
 
@@ -25,7 +25,7 @@ Read [references/building.md](references/building.md) before the first `edit_gra
 
 1. `get_reference` with topic `overview` if you haven't used Fabrik in this session.
 2. `create_workflow` (new) or `create_branch` (existing). Never edit `main`.
-3. `list_env_vars`, then `set_env_var` for each key the workflow needs. Ask the person for secret values, or give them the returned link so the value never passes through the chat.
+3. `list_env_vars`, then `set_env_var` for each key the workflow needs. For agent-mode LLM calls, `list_connectors` for connector IDs; if one is missing, give the person the `addConnector` link, since connectors need a person to sign in. Ask the person for secret values, or give them the returned link so the value never passes through the chat.
 4. `edit_graph` to add the listener and actions in one call. Use `get_reference` topic `actions` for config fields.
 5. `set_action_enabled` off for actions with side effects (posting, creating, triggering) unless the person wants them to fire during tests.
 6. Test: `send_test_request` with a realistic payload from the sender's docs, or, once real traffic exists, `list_events` on the listener with `source: production` and `emit_event` one onto the branch.
@@ -40,12 +40,13 @@ Read [references/building.md](references/building.md) before the first `edit_gra
 - Test runs are real. HTTP and LLM actions fire unless switched off.
 - Never guess payload fields. Check the sender's docs or a real event (`get_event`) before writing Liquid against it.
 - Keep secrets in env vars and reference them as `{{ env.KEY }}`. Never paste a secret into a config field.
+- Give agents the least access that works: `read` unless the task must change things. Agent tool calls are real, and agents never retry.
 - A new workflow's initial branch URL becomes the production URL on the first merge, so the sender can be pointed at it before the first merge.
 
 ## References
 
 - [references/feasibility.md](references/feasibility.md): what fits, what doesn't, and common senders and targets.
-- [references/building.md](references/building.md): actions, Liquid, conditions and `edit_graph` patterns.
+- [references/building.md](references/building.md): actions, Liquid, conditions, agent mode and `edit_graph` patterns.
 - [references/testing.md](references/testing.md): testing and debugging runs.
 - [references/senders.md](references/senders.md): signatures, delivery IDs and event fields per sender.
-- Recipes: [Linear → Claude scheduled task](references/recipes/linear-to-claude-routine.md), [GitHub → Slack](references/recipes/github-to-slack.md), [Stripe → HTTP](references/recipes/stripe-to-http.md).
+- Recipes: [Linear → Claude scheduled task](references/recipes/linear-to-claude-routine.md), [GitHub → Slack](references/recipes/github-to-slack.md), [Stripe → HTTP](references/recipes/stripe-to-http.md), [Sentry → triage agent](references/recipes/sentry-triage-agent.md).

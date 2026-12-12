@@ -6,7 +6,7 @@
 
 - Every action has a slug, which is how Liquid reads its output: `{{ build_prompt.text }}`. In `edit_graph` the slug follows the `name` you give ("Build prompt" → `build_prompt`).
 - The listener's slug reads the incoming request: `{{ linear_issue.body.data.title }}`, `{{ linear_issue.headers.linear_event }}`.
-- Outputs: HTTP `{ status, headers, body }`; LLM text `{ text }` or the JSON object; Liquid text `{ text }` or the JSON object; condition `{ result, reason? }`.
+- Outputs: HTTP `{ status, headers, body }`; LLM text `{ text }` or the JSON object (agent mode adds `turns` and `stop_reason`); Liquid text `{ text }` or the JSON object; condition `{ result, reason? }`.
 - Env vars: `{{ env.KEY }}`. Run data: `{{ execution.mode }}`, `{{ workflow.name }}`.
 - An action only sees its ancestors. Referencing an action on another path renders empty with a warning.
 - Unknown slugs and env vars missing from the run's environment fail the action. Optional fields: `{{ x.y | default: "" }}`.
@@ -64,3 +64,23 @@ One call, all or nothing. Later ops can refer to actions added earlier by their 
 
 - `provider` `anthropic` or `google`, `model` the provider's model ID, `apiKeyEnv` the env var holding the key.
 - JSON mode: `"output": { "mode": "json", "schema": { …JSON Schema… } }`. The output is the parsed object.
+
+## Agent mode
+
+An LLM call with `agent` set calls tools from the organisation's connectors (remote MCP servers) in a loop until it answers. `get_reference` topic `agents` has the details.
+
+```json
+{ "op": "add_action", "type": "llm", "name": "triage_agent", "after": "sentry_alert",
+  "config": { "provider": "anthropic", "model": "claude-sonnet-5-5", "apiKeyEnv": "ANTHROPIC_API_KEY",
+              "system": "You triage Sentry issues. Read only what you need, then answer in two sentences.",
+              "prompt": "Find the cause of {{ sentry_alert.body.data.issue.url }} and the matching Linear issue.",
+              "agent": { "tools": [ { "connectorId": "con_…", "access": "read" } ], "maxTurns": 10 } } }
+```
+
+- Connector IDs come from `list_connectors`. Connectors are added by a person in the app (they sign in with OAuth or set headers), so you can't create one. Send the `addConnector` link.
+- `access`: `read` allows tools the server marks read-only; `read_write` allows all of them. Unlisted connectors give no tools.
+- Tools reach the model as `<connector slug>__<tool>`, so mention them by that name in the prompt if you want a specific one used.
+- `maxTurns` is optional (1–100; unset stops at 100). The last turn runs without tools, so there's always an answer. Each turn is one billable action.
+- No retries (`settings.retry` is ignored). The timeout covers the whole run, 5 minutes by default.
+- Problems such as a connector that needs reconnecting show as warnings in `edit_graph` results and `review_merge`, and fail the run until fixed.
+

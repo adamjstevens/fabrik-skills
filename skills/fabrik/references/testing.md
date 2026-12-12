@@ -6,7 +6,8 @@
 - On `main` with Production env vars, only with `confirm_production: true` after the person agrees.
 - Test runs skip signature checks, dedupe, rate limits and the queue. Listener conditions still apply.
 - HTTP and LLM calls are real. Switch off side effects first with `set_action_enabled`.
-- Test runs are billed like live runs. Each HTTP Request, LLM Call and LLM-judgement Condition event counts once, however many retries it took. Listeners, Liquid, deterministic conditions and disabled actions are free.
+- Test runs are billed like live runs. Every action that runs counts once, however many retries it took; disabled actions are free. An agent-mode LLM call counts once per turn.
+- Agent runs: `get_event` (or `get_execution` with payloads) returns `agent.turns[]`, each with the model's text, tool calls with input and output or error, and tokens. Read them to see why an agent answered as it did. `stop_reason: "max_turns"` means the limit forced the answer.
 - While billing has paused the organisation, test runs are refused with the reason. Tell the person; only an owner or admin can pay, on the Billing page.
 
 ## Ways to start a run
