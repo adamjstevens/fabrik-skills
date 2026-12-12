@@ -9,6 +9,7 @@ webhook listener → [liquid transform | condition | llm call]* → http request
 - **Triggers:** incoming HTTP requests only. Each listener has its own URL, `https://webhooks.fbrk.cloud/<org>/<wh_…>`. A workflow can have several listeners.
 - **Steps:** Liquid transforms (reshape to text or JSON), conditions (deterministic checks or an LLM yes/no), LLM calls (Anthropic or Google, with the org's own key, text or JSON-schema output) and HTTP requests (any method, JSON, form or raw body, Bearer, Basic or custom-header auth).
 - **Flow:** a DAG. Paths fan out and run in parallel. Conditions route on `true` and `false`. There is no join, loop or wait.
+- **Cost:** $1 per 1,000 billable actions after 1,000 free each month. Billable: HTTP Request, LLM Call and LLM-judgement Condition events, once each. Free: listeners, Liquid, deterministic conditions and retries. LLM Calls use the organisation's own key, so the provider bills those tokens directly.
 
 ## Yes, with notes
 

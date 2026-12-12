@@ -6,6 +6,8 @@
 - On `main` with Production env vars, only with `confirm_production: true` after the person agrees.
 - Test runs skip signature checks, dedupe, rate limits and the queue. Listener conditions still apply.
 - HTTP and LLM calls are real. Switch off side effects first with `set_action_enabled`.
+- Test runs are billed like live runs. Each HTTP Request, LLM Call and LLM-judgement Condition event counts once, however many retries it took. Listeners, Liquid, deterministic conditions and disabled actions are free.
+- While billing has paused the organisation, test runs are refused with the reason. Tell the person; only an owner or admin can pay, on the Billing page.
 
 ## Ways to start a run
 
@@ -20,7 +22,7 @@ All of them wait up to `wait_seconds` (default 30) and return the execution.
 
 ## Reading an execution
 
-- `status`: `succeeded`, `partial` (some path failed), `failed`, `filtered` (listener conditions didn't match; see `conditionsTrace`), `running` (call `get_execution` with `wait_seconds`).
+- `status`: `succeeded`, `partial` (some path failed), `failed`, `filtered` (listener conditions didn't match; see `conditionsTrace`), `running` (call `get_execution` with `wait_seconds`), `unpaid` (the organisation was paused for billing, the listener answered `402` and nothing ran; an owner or admin can re-emit it from Billing after paying).
 - Each event: `action`, `status` (`succeeded`, `failed`, `disabled`), `handle` on conditions, `input` (fields after Liquid), `output`, `error`, `warnings`.
 - `disabled` means the action's switch is off on that deployment; the path stopped there on purpose.
 - A condition that took `false` with nothing on its false edge ends the path quietly. That is success, not failure.
@@ -38,6 +40,7 @@ All of them wait up to `wait_seconds` (default 30) and return the execution.
 | HTTP 401/403 from the target | Wrong token or header | Check `input.headers` on the event (secrets show as `***`) |
 | HTTP 4xx about the body | Wrong JSON shape | Check `input.body`; remember single-expression values keep their type |
 | Live requests `rejected` | Signature secret or header wrong | Check the listener's `signature` and the secret in the right environment |
+| Test run refused: "Paused…", live requests `unpaid` | Billing paused the organisation | Ask an owner or admin to pay, or raise the spend cap, on the Billing page; then re-emit from there |
 
 ## Live traffic
 
