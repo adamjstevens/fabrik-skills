@@ -15,7 +15,7 @@
 | Tool | Use when |
 | - | - |
 | `send_test_request` | No real traffic yet. Build the body from the sender's documented example payload, with lower-case header names. |
-| `emit_event` `emit` on the listener | Replay a real request. `list_events` on the listener with `source: production` lists live ones, and a branch can replay them. |
+| `emit_event` `emit` on the listener | Emit a real request again. `list_events` on the listener with `source: production` lists live ones, and a branch can emit them. |
 | `emit_event` `rerun` | You changed an action's config and want to run it again on the same upstream data. |
 | `emit_event` `custom` | Test one downstream action with a hand-written output. Pass `lineage_event_id` so upstream references resolve. |
 
