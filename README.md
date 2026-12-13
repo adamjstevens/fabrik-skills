@@ -14,7 +14,7 @@ In Claude Code:
 /plugin install fabrik@fabrik-skills
 ```
 
-The first tool call opens Fabrik in the browser. Sign in, pick an organisation and allow access. Disconnect any time from Account › Connected agents.
+The first tool call opens Fabrik in the browser. Sign in, pick an organisation and allow access.
 
 MCP server only, without the skill:
 
