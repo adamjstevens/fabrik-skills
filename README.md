@@ -3,7 +3,7 @@
 A Claude Code plugin for [Fabrik](https://app.fbrk.cloud), the webhook workflow tool. It gives coding agents two things:
 
 - **The `fabrik` skill.** Answers "when X happens, can we do Y?" and walks the agent through building, testing and shipping the workflow.
-- **The Fabrik MCP server** at `https://app.fbrk.cloud/api/mcp`, with 29 tools covering workflows, branches, tests, merges, rollbacks and environment variables.
+- **The Fabrik MCP server** at `https://app.fbrk.cloud/api/mcp`, with 30 tools covering workflows, branches, tests, merges, rollbacks and environment variables.
 
 ## Install
 
@@ -32,7 +32,7 @@ Other agents that support remote MCP servers with OAuth can use the same URL. Fa
 
 ## What the agent can and can't do
 
-- It works on branches and tests there. Merging, rolling back, testing on main and setting Production values need your yes in the chat.
+- It works on branches and tests there. Merging, rolling back, testing on main, setting Production values, switching actions or deployments on main, rotating a webhook URL and archiving a workflow need your yes in the chat.
 - Test runs are real. The skill tells the agent to switch off side effects first.
 - It can't manage members, billing or templates.
 
