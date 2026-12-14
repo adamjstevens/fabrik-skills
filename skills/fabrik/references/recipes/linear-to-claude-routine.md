@@ -42,8 +42,9 @@ Give the person the `set_env_var` link for the secrets. Use a separate routine f
     "config": {
       "method": "POST",
       "url": "{{ env.CLAUDE_ROUTINE_URL }}",
-      "auth": { "kind": "bearer", "token": "{{ env.CLAUDE_ROUTINE_TOKEN }}" },
-      "headers": [ { "key": "anthropic-version", "value": "2023-06-01" } ],
+      "headers": [
+        { "key": "Authorization", "value": "Bearer {{ env.CLAUDE_ROUTINE_TOKEN }}" },
+        { "key": "anthropic-version", "value": "2023-06-01" } ],
       "body": { "mode": "json", "template": { "text": "{{ build_prompt.text }}" } } } }
 ]
 ```

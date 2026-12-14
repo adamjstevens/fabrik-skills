@@ -31,12 +31,12 @@ stripe (listener) → fetch_event (http GET Stripe) → flag_account (http POST 
     "config": {
       "method": "GET",
       "url": "https://api.stripe.com/v1/events/{{ stripe.body.id | url_encode }}",
-      "auth": { "kind": "bearer", "token": "{{ env.STRIPE_API_KEY }}" } } },
+      "headers": [ { "key": "Authorization", "value": "Bearer {{ env.STRIPE_API_KEY }}" } ] } },
   { "op": "add_action", "type": "http", "name": "flag_account", "after": "fetch_event",
     "config": {
       "method": "POST",
       "url": "{{ env.APP_API_URL }}/billing/payment-failed",
-      "auth": { "kind": "bearer", "token": "{{ env.APP_API_TOKEN }}" },
+      "headers": [ { "key": "Authorization", "value": "Bearer {{ env.APP_API_TOKEN }}" } ],
       "body": { "mode": "json", "template": {
         "customer": "{{ fetch_event.body.data.object.customer }}",
         "invoice": "{{ fetch_event.body.data.object.id }}",

@@ -28,12 +28,13 @@ One call, all or nothing. Later ops can refer to actions added earlier by their 
     { "op": "add_action", "type": "liquid", "name": "build_prompt", "after": "linear_issue",
       "config": { "template": "{{ linear_issue.body.data.title }}" } },
     { "op": "add_action", "type": "http", "name": "notify", "after": "build_prompt",
-      "config": { "url": "https://…", "auth": { "kind": "bearer", "token": "{{ env.API_TOKEN }}" },
+      "config": { "url": "https://…", "headers": [ { "key": "Authorization", "value": "Bearer {{ env.API_TOKEN }}" } ],
                   "body": { "mode": "json", "template": { "text": "{{ build_prompt.text }}" } } } }
   ]
 }
 ```
 
+- Put a key in a header that reads an env var, as above. On a non-template HTTP action, `auth` of kind `bearer` or `header` is saved as that header row, and `get_graph` shows it there. Only `basic` auth and template actions keep `auth`. A header that reads `env.` is dropped on a redirect to another origin.
 - `update_action` deep-merges `config`: objects merge, arrays and values replace, `null` removes a key. Pass `replace_config: true` to swap the whole config.
 - Edges from a condition need `"handle": "true"` or `"false"`, in `connect` or `add_action`.
 - Pass `updated_at` from `get_graph` when the person may also be editing in the app.
