@@ -19,6 +19,8 @@ stripe (listener) → fetch_event (http GET Stripe) → flag_account (http POST 
 | `APP_API_TOKEN` | yes | |
 | `APP_API_URL` | no | e.g. `https://api.example.com` |
 
+Set the secrets as SKILL.md › Secret values describes: pipe them into `fabrik env set` if you can, or send the `set_env_var` link.
+
 ## edit_graph ops
 
 ```json

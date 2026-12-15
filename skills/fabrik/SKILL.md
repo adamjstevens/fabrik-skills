@@ -25,7 +25,7 @@ Read [references/building.md](references/building.md) before the first `edit_gra
 
 1. `get_reference` with topic `overview` if you haven't used Fabrik in this session.
 2. `create_workflow` (new) or `create_branch` (existing). Never edit `main`.
-3. `list_env_vars`, then `set_env_var` for each key the workflow needs. For agent-mode LLM calls, `list_connectors` for connector IDs; if one is missing, give the person the `addConnector` link, since connectors need a person to sign in. Ask the person for secret values, or give them the returned link so the value never passes through the chat.
+3. `list_env_vars`, then `set_env_var` for each key the workflow needs. For agent-mode LLM calls, `list_connectors` for connector IDs; if one is missing, give the person the `addConnector` link, since connectors need a person to sign in. Set secret values the way [Secret values](#secret-values) describes, so they never pass through the chat.
 4. `edit_graph` to add the listener and actions in one call. Use `get_reference` topic `actions` for config fields.
 5. `set_action_enabled` off for actions with side effects (posting, creating, triggering) unless the person wants them to fire during tests.
 6. Test: `send_test_request` with a realistic payload from the sender's docs, or, once real traffic exists, `list_events` on the listener with `source: production` and `emit_event` one onto the branch.
@@ -33,6 +33,23 @@ Read [references/building.md](references/building.md) before the first `edit_gra
 8. Switch side effects back on and run once end to end if the person agrees.
 9. `review_merge`, show the person what changes and any blocking checks, and merge with `merge_branch` and `confirm: true` only after they say yes.
 10. Give the person the listener URL to paste into the sender (from `get_workflow`), with the signing secret steps from [references/senders.md](references/senders.md).
+
+## Secret values
+
+Keep a secret's value out of the conversation. Pick the first way that works:
+
+1. **You have a shell, and the value is somewhere you can pipe from** (an environment variable, a password manager CLI, a file the person names): use the Fabrik CLI. The value goes from the pipe to Fabrik, and you only see the command.
+
+   ```bash
+   printenv STRIPE_API_KEY | fabrik env set STRIPE_API_KEY all --secret --yes
+   op read "op://Vault/Stripe/key" | fabrik env set STRIPE_API_KEY preview --secret
+   ```
+
+   The environment is `production`, `preview` or `all`. Pass `--yes` only after the person agrees to set a Production value; without it, a piped Production value is refused. The value never goes in an argument. Run it with `npx @fbrk/cli` if `fabrik` isn't installed (`npm install -g @fbrk/cli`). If `fabrik whoami` says you're not signed in, ask the person to run `fabrik login` themselves: it needs their browser.
+2. **Otherwise**, call `set_env_var` with the key and `secret: true` but no values, and send the person the returned link to paste the values in the app.
+3. Only take a value the person pastes into the chat if they choose to. Never ask them to.
+
+`set_env_var` with values is for plain values such as URLs.
 
 ## Rules
 

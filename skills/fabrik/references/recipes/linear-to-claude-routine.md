@@ -21,7 +21,7 @@ Docs: https://code.claude.com/docs/en/routines and https://platform.claude.com/d
 | `CLAUDE_ROUTINE_URL` | no | The fire URL |
 | `CLAUDE_ROUTINE_TOKEN` | yes | The `sk-ant-oat01-…` token |
 
-Give the person the `set_env_var` link for the secrets. Use a separate routine for Preview if they don't want test runs to start real sessions, or keep `fire_routine` switched off while testing.
+Set the secrets as SKILL.md › Secret values describes: pipe them into `fabrik env set` if you can, or send the `set_env_var` link. Use a separate routine for Preview if they don't want test runs to start real sessions, or keep `fire_routine` switched off while testing.
 
 ## edit_graph ops
 

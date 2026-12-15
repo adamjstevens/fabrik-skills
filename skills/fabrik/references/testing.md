@@ -34,7 +34,7 @@ All of them wait up to `wait_seconds` (default 30) and return the execution.
 | Symptom | Cause | Fix |
 | - | - | - |
 | `No action is called x` | Typo in a slug, or the action was renamed | `get_graph`, fix the reference |
-| `Env var X isn't set in preview` | Missing Preview value | `set_env_var` with `preview` |
+| `Env var X isn't set in preview` | Missing Preview value | `set_env_var` with `preview`, or `fabrik env set KEY preview` for a secret |
 | Field rendered empty, warning "isn't upstream" | Reads an action on another path | Reconnect, or move the field |
 | Field rendered empty, warning "doesn't exist" | Wrong payload path | `get_event` on the listener event and check the real shape |
 | Run `filtered` | Listener conditions didn't match | Read `conditionsTrace`; compare with the real payload |

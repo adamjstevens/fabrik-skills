@@ -20,6 +20,8 @@ sentry (listener) → triage (llm, agent) → post_slack (http)
 | `ANTHROPIC_API_KEY` | yes | The org's Anthropic key |
 | `SLACK_WEBHOOK_URL` | yes | The incoming webhook URL |
 
+Set the secrets as SKILL.md › Secret values describes: pipe them into `fabrik env set` if you can, or send the `set_env_var` link.
+
 ## edit_graph ops
 
 Replace `con_sentry` and `con_linear` with the IDs from `list_connectors`.

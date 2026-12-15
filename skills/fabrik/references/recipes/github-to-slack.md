@@ -18,6 +18,8 @@ github (listener) → message (liquid, json) → post_slack (http)
 | `GITHUB_WEBHOOK_SECRET` | yes |
 | `SLACK_WEBHOOK_URL` | yes |
 
+Set the secrets as SKILL.md › Secret values describes: pipe them into `fabrik env set` if you can, or send the `set_env_var` link.
+
 ## edit_graph ops
 
 ```json
