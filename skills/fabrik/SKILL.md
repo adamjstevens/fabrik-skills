@@ -28,7 +28,7 @@ Read [references/building.md](references/building.md) before the first `edit_gra
 3. `list_env_vars`, then `set_env_var` for each key the workflow needs. For agent-mode LLM calls, `list_connectors` for connector IDs; if one is missing, give the person the `addConnector` link, since connectors need a person to sign in. Set secret values the way [Secret values](#secret-values) describes, so they never pass through the chat.
 4. `edit_graph` to add the listener and actions in one call. Use `get_reference` topic `actions` for config fields.
 5. `set_action_enabled` off for actions with side effects (posting, creating, triggering) unless the person wants them to fire during tests.
-6. Test: `send_test_request` with a realistic payload from the sender's docs, or, once real traffic exists, `list_events` on the listener with `source: production` and `emit_event` one onto the branch.
+6. Test: `send_test_request` with a realistic payload from the sender's docs, or, once real traffic exists, `list_events` on the listener with `source: production` and `replay_event` one onto the branch.
 7. Read the execution that comes back. Every event shows its input, output, error and warnings. Fix with `edit_graph` and run again. Use `render_liquid` to try a template against real data before saving it.
 8. Switch side effects back on and run once end to end if the person agrees.
 9. `review_merge`, show the person what changes and any blocking checks, and merge with `merge_branch` and `confirm: true` only after they say yes.

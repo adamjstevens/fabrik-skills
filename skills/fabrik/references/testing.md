@@ -15,15 +15,15 @@
 | Tool | Use when |
 | - | - |
 | `send_test_request` | No real traffic yet. Build the body from the sender's documented example payload, with lower-case header names. |
-| `emit_event` `emit` on the listener | Emit a real request again. `list_events` on the listener with `source: production` lists live ones, and a branch can emit them. |
-| `emit_event` `rerun` | You changed an action's config and want to run it again on the same upstream data. |
-| `emit_event` `custom` | Test one downstream action with a hand-written output. Pass `lineage_event_id` so upstream references resolve. |
+| `replay_event` `replay` on the listener | Replay a real request. `list_events` on the listener with `source: production` lists live ones, and a branch can replay them. |
+| `replay_event` `rerun` | You changed an action's config and want to run it again on the same upstream data. |
+| `replay_event` `custom` | Test one downstream action with a hand-written output. Pass `lineage_event_id` so upstream references resolve. |
 
 All of them wait up to `wait_seconds` (default 30) and return the execution.
 
 ## Reading an execution
 
-- `status`: `succeeded`, `partial` (some path failed), `failed`, `filtered` (listener conditions didn't match; see `conditionsTrace`), `running` (call `get_execution` with `wait_seconds`), `unpaid` (the organisation was paused for billing, the listener answered `402` and nothing ran; an owner or admin can re-emit it from Billing after paying).
+- `status`: `succeeded`, `partial` (some path failed), `failed`, `filtered` (listener conditions didn't match; see `conditionsTrace`), `running` (call `get_execution` with `wait_seconds`), `unpaid` (the organisation was paused for billing, the listener answered `402` and nothing ran; an owner or admin can replay it from Billing after paying).
 - Each event: `action`, `status` (`succeeded`, `failed`, `disabled`), `handle` on conditions, `input` (fields after Liquid), `output`, `error`, `warnings`.
 - `disabled` means the action's switch is off on that deployment; the path stopped there on purpose.
 - A condition that took `false` with nothing on its false edge ends the path quietly. That is success, not failure.
@@ -41,7 +41,7 @@ All of them wait up to `wait_seconds` (default 30) and return the execution.
 | HTTP 401/403 from the target | Wrong token or header | Check `input.headers` on the event (secrets show as `***`) |
 | HTTP 4xx about the body | Wrong JSON shape | Check `input.body`; remember single-expression values keep their type |
 | Live requests `rejected` | Signature secret or header wrong | Check the listener's `signature` and the secret in the right environment |
-| Test run refused: "Paused…", live requests `unpaid` | Billing paused the organisation | Ask an owner or admin to pay, or raise the spend cap, on the Billing page; then re-emit from there |
+| Test run refused: "Paused…", live requests `unpaid` | Billing paused the organisation | Ask an owner or admin to pay, or raise the spend cap, on the Billing page; then replay from there |
 
 ## Live traffic
 
