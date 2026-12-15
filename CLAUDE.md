@@ -8,9 +8,9 @@ Fabrik is three repos. A change in one often needs a change in another.
 
 | Repo | Local path | What it is |
 | --- | --- | --- |
-| [adamjstevens/fabrik](https://github.com/adamjstevens/fabrik) (private) | `~/Projects/chain` | The app, MCP server, OAuth server, docs (`apps/docs`) and marketing site. |
-| [adamjstevens/fabrik-skills](https://github.com/adamjstevens/fabrik-skills) | `~/Projects/fabrik-skills` | This repo. |
-| [adamjstevens/fabrik-cli](https://github.com/adamjstevens/fabrik-cli) | `~/Projects/fabrik-cli` | `fabrik`, the CLI (npm `@fbrk/cli`). Every command is an MCP tool call. |
+| [fabrik-workflows/fabrik](https://github.com/fabrik-workflows/fabrik) (private) | `~/Projects/chain` | The app, MCP server, OAuth server, docs (`apps/docs`) and marketing site. |
+| [fabrik-workflows/fabrik-skills](https://github.com/fabrik-workflows/fabrik-skills) | `~/Projects/fabrik-skills` | This repo. |
+| [fabrik-workflows/fabrik-cli](https://github.com/fabrik-workflows/fabrik-cli) | `~/Projects/fabrik-cli` | `fabrik`, the CLI (npm `@fbrk/cli`). Every command is an MCP tool call. |
 
 ## Rules
 

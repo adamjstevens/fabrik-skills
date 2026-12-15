@@ -10,7 +10,7 @@ A Claude Code plugin for [Fabrik](https://fbrk.cloud), the webhook workflow tool
 In Claude Code:
 
 ```
-/plugin marketplace add adamjstevens/fabrik-skills
+/plugin marketplace add fabrik-workflows/fabrik-skills
 /plugin install fabrik@fabrik-skills
 ```
 
@@ -26,7 +26,7 @@ Other agents that support remote MCP servers with OAuth can use the same URL. Fa
 
 ## Optional: the Fabrik CLI
 
-With the [Fabrik CLI](https://github.com/adamjstevens/fabrik-cli), an agent that has a shell can set secrets without seeing them. It pipes the value in instead of asking you to paste it:
+With the [Fabrik CLI](https://github.com/fabrik-workflows/fabrik-cli), an agent that has a shell can set secrets without seeing them. It pipes the value in instead of asking you to paste it:
 
 ```
 npm install -g @fbrk/cli
