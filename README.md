@@ -1,6 +1,6 @@
 # Fabrik skills
 
-A Claude Code plugin for [Fabrik](https://app.fbrk.cloud), the webhook workflow tool. It gives coding agents two things:
+A Claude Code plugin for [Fabrik](https://fbrk.cloud), the webhook workflow tool. It gives coding agents two things:
 
 - **The `fabrik` skill.** Answers "when X happens, can we do Y?" and walks the agent through building, testing and shipping the workflow.
 - **The Fabrik MCP server** at `https://app.fbrk.cloud/api/mcp`, with 30 tools covering workflows, branches, tests, merges, rollbacks and environment variables.

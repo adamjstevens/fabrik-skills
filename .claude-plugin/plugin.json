@@ -1,9 +1,9 @@
 {
   "name": "fabrik",
-  "version": "1.2.4",
+  "version": "1.2.5",
   "description": "Answer 'when X happens, can we do Y?' and build, test and ship Fabrik webhook workflows end to end through Fabrik's MCP server.",
   "author": { "name": "Fabrik" },
-  "homepage": "https://app.fbrk.cloud",
+  "homepage": "https://fbrk.cloud",
   "repository": "https://github.com/adamjstevens/fabrik-skills",
   "license": "MIT",
   "keywords": ["webhooks", "workflows", "automation", "mcp", "linear", "github", "stripe", "agents"]
