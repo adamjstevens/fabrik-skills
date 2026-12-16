@@ -59,7 +59,8 @@ Keep a secret's value out of the conversation. Pick the first way that works:
 - Keep secrets in env vars and reference them as `{{ env.KEY }}`. Never paste a secret into a config field.
 - Give agents the least access that works: `read` unless the task must change things. Agent tool calls are real, and agents never retry.
 - Owners and review: a workflow has one owner or none, and its creator owns it. Review lives on the branch, and nothing locks a branch: `edit_graph` always works. On an owned workflow, anyone but the owner (and their agents) needs the owner's approval of the branch as it is now. The owner's change request blocks merging; anyone else's is advice. An edit to config or edges dismisses every approval and change request; moving tiles doesn't. Without an owner nothing gates merging. Rollback never needs review. People set owners in the app; agents can't.
-- When the person wants to review (anyone can, on any branch, at any time, asked or not), decide with `approve_merge` (`decision: approve | request_changes`, optional `note`) after they say which. It never merges.
+- A branch has an optional markdown description anyone can edit: `manage_branch` with `action: describe` and `description`. It becomes the version message on merge unless `merge_branch` passes `message`. Describe a branch you build so reviewers know what it does.
+- When the person wants to review (anyone but the branch's author can, at any time, asked or not), decide with `approve_merge` (`decision: approve | request_changes`, optional `note`) after they say which. It never merges.
 - A new workflow's initial branch URL becomes the production URL on the first merge, so the sender can be pointed at it before the first merge.
 
 ## References
