@@ -47,3 +47,10 @@ All of them wait up to `wait_seconds` (default 30) and return the execution.
 
 - Before the first merge, live requests to the initial branch's URL run that branch with Preview env vars.
 - `list_executions` with `source: production` and `mode: live` shows real runs after merging.
+
+## Review before merging
+
+- `review_merge` returns a `review` block. `status` is `not_needed` (no owner, or you act for the owner), `not_requested`, `waiting`, `changes_requested`, `stale` or `approved`, with each reviewer's state and any change-request note.
+- `merge_branch` on an owned workflow requests review instead of merging and returns `status: "review_requested"` (or `waiting` if a request is already open), the reviewers and a `review_url` for the person.
+- `reviewers` takes emails of organisation members. The owner is always asked; the requester never reviews their own branch.
+- After a `changes_requested`, fix the branch and call `merge_branch` again: it asks the stale and change-requesting reviewers again.
