@@ -54,3 +54,4 @@ All of them wait up to `wait_seconds` (default 30) and return the execution.
 - `merge_branch` on an owned workflow requests review instead of merging and returns `status: "review_requested"` (or `waiting` if a request is already open), the reviewers and a `review_url` for the person.
 - `reviewers` takes emails of organisation members. The owner is always asked; the requester never reviews their own branch.
 - After a `changes_requested`, fix the branch and call `merge_branch` again: it asks the stale and change-requesting reviewers again.
+- `review.comments` lists comment threads from the review canvas: `anchor` is `{ actions: [slugs] }` or `{ from, to }`, with `author`, `body`, `replies` and `resolved` (`null`, `{ by: name }`, or `{ by: "auto", reason }` when an edit changed or removed what it pointed at). When asked to address review feedback, work through the open threads, then call `merge_branch` again to ask the reviewers again.
