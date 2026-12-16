@@ -58,8 +58,8 @@ Keep a secret's value out of the conversation. Pick the first way that works:
 - Never guess payload fields. Check the sender's docs or a real event (`get_event`) before writing Liquid against it.
 - Keep secrets in env vars and reference them as `{{ env.KEY }}`. Never paste a secret into a config field.
 - Give agents the least access that works: `read` unless the task must change things. Agent tool calls are real, and agents never retry.
-- Owners and review: a workflow has one owner or none, and its creator owns it. On an owned workflow, anyone but the owner (and their agents) needs every requested reviewer to approve the branch as it is now. An edit to config or edges makes approvals stale; moving tiles doesn't. A change request blocks until that reviewer approves. Rollback never needs review. People set owners in the app; agents can't.
-- When the person was asked to review, decide with `approve_merge` (`decision: approve | request_changes`, optional `note`) after they say which. It never merges.
+- Owners and review: a workflow has one owner or none, and its creator owns it. On an owned workflow, anyone but the owner (and their agents) needs every requested reviewer to approve the branch as it is now. An edit to config or edges makes approvals stale; moving tiles doesn't. A change request blocks until that reviewer approves. A branch in review is locked: `edit_graph` fails until a reviewer requests changes or the requester calls `manage_branch` with `action: make_changes`; calling `merge_branch` again puts it back in review. Rollback never needs review. People set owners in the app; agents can't.
+- When the person wants to review (anyone but the requester can, asked or not; deciding adds them as a reviewer), decide with `approve_merge` (`decision: approve | request_changes`, optional `note`) after they say which. It never merges.
 - A new workflow's initial branch URL becomes the production URL on the first merge, so the sender can be pointed at it before the first merge.
 
 ## References
