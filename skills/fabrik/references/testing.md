@@ -50,8 +50,8 @@ All of them wait up to `wait_seconds` (default 30) and return the execution.
 
 ## Review before merging
 
-- `review_merge` returns a `review` block. `status` is `not_needed` (no owner, or you act for the owner), `not_requested`, `waiting`, `changes_requested`, `stale` or `approved`, with each reviewer's state and any change-request note.
-- `merge_branch` on an owned workflow requests review instead of merging and returns `status: "review_requested"` (or `waiting` if a request is already open), the reviewers and a `review_url` for the person.
-- `reviewers` takes emails of organisation members. The owner is always asked; the requester never reviews their own branch.
-- After a `changes_requested`, fix the branch and call `merge_branch` again: it asks the stale and change-requesting reviewers again.
-- `review.comments` lists comment threads from the review canvas: `anchor` is `{ actions: [slugs] }` or `{ from, to }`, with `author`, `body`, `replies` and `resolved` (`null`, `{ by: name }`, or `{ by: "auto", reason }` when an edit changed or removed what it pointed at). When asked to address review feedback, work through the open threads, then call `merge_branch` again to ask the reviewers again.
+- `review_merge` returns a `review` block. `status` is `ready` (you can merge), `needs_owner_approval` or `changes_requested` (the owner's), with each reviewer's `status` (`asked`, `approved`, `changes_requested` or `dismissed`, plus what a dismissed decision was) and any note.
+- `merge_branch` on an owned workflow without the owner's current approval merges nothing: it returns `status: "blocked"`, the review and a `review_url` for the person.
+- `ask` takes emails of organisation members and emails them to review. Asking never locks the branch. The merger's own approval never counts.
+- After the owner's `changes_requested`, fix the branch, then `ask` them again. The edit dismisses their decision.
+- `review.comments` lists comment threads from the review canvas: `anchor` is `{ actions: [slugs] }` or `{ from, to }`, with `author`, `body`, `replies` and `resolved` (`null`, `{ by: name }`, or `{ by: "auto", reason }` when an edit changed or removed what it pointed at). When asked to address review feedback, work through the open threads, then ask the reviewers again with `merge_branch`'s `ask`.
