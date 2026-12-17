@@ -36,6 +36,7 @@ One call, all or nothing. Later ops can refer to actions added earlier by their 
 
 - Put a key in a header that reads an env var, as above. On a non-template HTTP action, `auth` of kind `bearer` or `header` is saved as that header row, and `get_graph` shows it there. Only `basic` auth and template actions keep `auth`. A header that reads `env.` is dropped on a redirect to another origin.
 - `update_action` deep-merges `config`: objects merge, arrays and values replace, `null` removes a key. Pass `replace_config: true` to swap the whole config.
+- Give each action a short `description` on `add_action` or `update_action` saying what it's for, e.g. "Posts the summary to #support.". The panel shows it under the name. An empty string removes it.
 - Edges from a condition need `"handle": "true"` or `"false"`, in `connect` or `add_action`.
 - Pass `updated_at` from `get_graph` when the person may also be editing in the app.
 - The result lists problems. Fix errors; warnings about lineage usually mean a reference to an action on another path.
