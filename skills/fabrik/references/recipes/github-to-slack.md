@@ -3,7 +3,7 @@
 "Can we post to Slack when a PR is merged?" Yes, with a GitHub webhook and a Slack incoming webhook.
 
 ```
-github (listener) → message (liquid, json) → post_slack (http)
+github (listener) → message (liquid, json) → post_to_slack (http)
 ```
 
 ## Setup
@@ -15,8 +15,8 @@ github (listener) → message (liquid, json) → post_slack (http)
 
 | Key | Secret |
 | - | - |
-| `GITHUB_WEBHOOK_SECRET` | yes |
-| `SLACK_WEBHOOK_URL` | yes |
+| `GITHUB_MERGES_WEBHOOK_SECRET` | yes |
+| `GITHUB_MERGES_SLACK_URL` | yes |
 
 Set the secrets as SKILL.md › Secret values describes: pipe them into `fabrik env set` if you can, or send the `set_env_var` link.
 
@@ -24,18 +24,18 @@ Set the secrets as SKILL.md › Secret values describes: pipe them into `fabrik 
 
 ```json
 [
-  { "op": "add_action", "type": "listener", "name": "github",
+  { "op": "add_action", "type": "listener", "name": "GitHub",
     "config": {
-      "signature": { "header": "x-hub-signature-256", "algorithm": "sha256", "encoding": "hex", "prefix": "sha256=", "secretEnv": "GITHUB_WEBHOOK_SECRET" },
+      "signature": { "header": "x-hub-signature-256", "algorithm": "sha256", "encoding": "hex", "prefix": "sha256=", "secretEnv": "GITHUB_MERGES_WEBHOOK_SECRET" },
       "dedupe": { "header": "x-github-delivery" },
       "conditions": { "kind": "group", "combinator": "and", "items": [
         { "kind": "check", "left": "{{ github.headers.x_github_event }}", "operator": "eq", "right": "pull_request" },
         { "kind": "check", "left": "{{ github.body.action }}", "operator": "eq", "right": "closed" },
         { "kind": "check", "left": "{{ github.body.pull_request.merged }}", "operator": "eq", "right": "true" } ] } } },
-  { "op": "add_action", "type": "http", "name": "post_slack", "after": "github",
+  { "op": "add_action", "type": "http", "name": "Post to Slack", "after": "github",
     "config": {
       "method": "POST",
-      "url": "{{ env.SLACK_WEBHOOK_URL }}",
+      "url": "{{ env.GITHUB_MERGES_SLACK_URL }}",
       "body": { "mode": "json", "template": {
         "text": ":rocket: {{ github.body.sender.login }} merged <{{ github.body.pull_request.html_url }}|#{{ github.body.pull_request.number }} {{ github.body.pull_request.title }}> into {{ github.body.repository.full_name }}" } } } }
 ]

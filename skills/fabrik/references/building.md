@@ -4,7 +4,7 @@
 
 ## Slugs and Liquid
 
-- Every action has a slug, which is how Liquid reads its output: `{{ build_prompt.text }}`. In `edit_graph` the slug follows the `name` you give ("Build prompt" → `build_prompt`).
+- Name actions in Title Case with spaces, such as `Linear Issue` or `Build Prompt`. The editor shows the name. Fabrik derives the slug from it, and the slug is how Liquid reads the output: `Build Prompt` → `{{ build_prompt.text }}`. Never pass a snake_case slug as the name. `after`, `connect` and `update_action` take the slug.
 - The listener's slug reads the incoming request: `{{ linear_issue.body.data.title }}`, `{{ linear_issue.headers.linear_event }}`.
 - Outputs: HTTP `{ status, headers, body }`; LLM text `{ text }` or the JSON object (agent mode adds `turns` and `stop_reason`); Liquid text `{ text }` or the JSON object; condition `{ result, reason? }`.
 - Env vars: `{{ env.KEY }}`. Run data: `{{ execution.mode }}`, `{{ workflow.name }}`.
@@ -22,12 +22,12 @@ One call, all or nothing. Later ops can refer to actions added earlier by their 
   "workflow_id": "wf_…",
   "branch": "hazy-glow",
   "ops": [
-    { "op": "add_action", "type": "listener", "name": "linear_issue",
-      "config": { "signature": { "header": "linear-signature", "algorithm": "sha256", "encoding": "hex", "secretEnv": "LINEAR_WEBHOOK_SECRET" },
+    { "op": "add_action", "type": "listener", "name": "Linear Issue",
+      "config": { "signature": { "header": "linear-signature", "algorithm": "sha256", "encoding": "hex", "secretEnv": "LINEAR_ROUTINE_WEBHOOK_SECRET" },
                   "dedupe": { "header": "linear-delivery" } } },
-    { "op": "add_action", "type": "liquid", "name": "build_prompt", "after": "linear_issue",
+    { "op": "add_action", "type": "liquid", "name": "Build Prompt", "after": "linear_issue",
       "config": { "template": "{{ linear_issue.body.data.title }}" } },
-    { "op": "add_action", "type": "http", "name": "notify", "after": "build_prompt",
+    { "op": "add_action", "type": "http", "name": "Notify", "after": "build_prompt",
       "config": { "url": "https://…", "headers": [ { "key": "Authorization", "value": "Bearer {{ env.API_TOKEN }}" } ],
                   "body": { "mode": "json", "template": { "text": "{{ build_prompt.text }}" } } } }
   ]
@@ -52,7 +52,7 @@ One call, all or nothing. Later ops can refer to actions added earlier by their 
 ```
 
 - `left` is one `{{ }}` tag with nothing around it, such as `"{{ linear.body.data.labelIds }}"`. It keeps its type, so `contains` on an array checks membership. A field without braces fails validation (`invalid_check_field`) and the check fails at run time.
-- `right` is a Liquid template: `"{{ env.CLAUDE_LABEL_ID }}"`.
+- `right` is a Liquid template: `"{{ env.LINEAR_ROUTINE_LABEL_ID }}"`.
 - Put filters that decide whether anything should run on the listener (`config.conditions`), so filtered requests are logged and never queued. Use a Condition action to branch mid-flow.
 - `judgement` mode asks an LLM: `{ "mode": "judgement", "provider": "anthropic", "model": "claude-haiku-5-5", "apiKeyEnv": "ANTHROPIC_API_KEY", "question": "Is this a bug report? {{ issue.body.data.description }}" }`.
 
@@ -72,7 +72,7 @@ One call, all or nothing. Later ops can refer to actions added earlier by their 
 An LLM call with `agent` set calls tools from the organisation's connectors (remote MCP servers) in a loop until it answers. `get_reference` topic `agents` has the details.
 
 ```json
-{ "op": "add_action", "type": "llm", "name": "triage_agent", "after": "sentry_alert",
+{ "op": "add_action", "type": "llm", "name": "Triage Agent", "after": "sentry_alert",
   "config": { "provider": "anthropic", "model": "claude-sonnet-5-5", "apiKeyEnv": "ANTHROPIC_API_KEY",
               "system": "You triage Sentry issues. Read only what you need, then answer in two sentences.",
               "prompt": "Find the cause of {{ sentry_alert.body.data.issue.url }} and the matching Linear issue.",

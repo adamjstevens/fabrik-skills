@@ -19,22 +19,24 @@ stripe (listener) → fetch_event (http GET Stripe) → flag_account (http POST 
 | `APP_API_TOKEN` | yes | |
 | `APP_API_URL` | no | e.g. `https://api.example.com` |
 
+These keep plain names because they are org-wide credentials that other workflows can share. A key only this workflow uses would take its prefix, as in SKILL.md › Naming.
+
 Set the secrets as SKILL.md › Secret values describes: pipe them into `fabrik env set` if you can, or send the `set_env_var` link.
 
 ## edit_graph ops
 
 ```json
 [
-  { "op": "add_action", "type": "listener", "name": "stripe",
+  { "op": "add_action", "type": "listener", "name": "Stripe",
     "config": {
       "conditions": { "kind": "group", "combinator": "and", "items": [
         { "kind": "check", "left": "{{ stripe.body.type }}", "operator": "eq", "right": "invoice.payment_failed" } ] } } },
-  { "op": "add_action", "type": "http", "name": "fetch_event", "after": "stripe",
+  { "op": "add_action", "type": "http", "name": "Fetch Event", "after": "stripe",
     "config": {
       "method": "GET",
       "url": "https://api.stripe.com/v1/events/{{ stripe.body.id | url_encode }}",
       "headers": [ { "key": "Authorization", "value": "Bearer {{ env.STRIPE_API_KEY }}" } ] } },
-  { "op": "add_action", "type": "http", "name": "flag_account", "after": "fetch_event",
+  { "op": "add_action", "type": "http", "name": "Flag Account", "after": "fetch_event",
     "config": {
       "method": "POST",
       "url": "{{ env.APP_API_URL }}/billing/payment-failed",

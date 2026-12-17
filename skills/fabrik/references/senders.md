@@ -2,6 +2,8 @@
 
 Fabrik's listener verifies `HMAC(secret, raw body)` against one header, with an optional prefix. Check each sender's docs for the current details before relying on these.
 
+Each webhook has its own signing secret, so name the key after the workflow (`LINEAR_ROUTINE_WEBHOOK_SECRET`, not `LINEAR_WEBHOOK_SECRET`). See SKILL.md › Naming.
+
 ## Linear
 
 - Webhook settings: Settings › API › Webhooks. Choose resource types (Issues, Comments…). Linear shows the signing secret once.
@@ -12,7 +14,7 @@ Fabrik's listener verifies `HMAC(secret, raw body)` against one header, with an 
 - Issue `data` includes `id`, `identifier`, `title`, `description`, `labelIds`, `stateId`, `teamId`, `assigneeId`. Confirm against a real event before relying on a field.
 
 ```json
-"signature": { "header": "linear-signature", "algorithm": "sha256", "encoding": "hex", "secretEnv": "LINEAR_WEBHOOK_SECRET" },
+"signature": { "header": "linear-signature", "algorithm": "sha256", "encoding": "hex", "secretEnv": "LINEAR_ROUTINE_WEBHOOK_SECRET" },
 "dedupe": { "header": "linear-delivery" }
 ```
 
@@ -24,7 +26,7 @@ Fabrik's listener verifies `HMAC(secret, raw body)` against one header, with an 
 - Body has `action` for most events (`opened`, `closed`, `created`…), plus `repository` and `sender`.
 
 ```json
-"signature": { "header": "x-hub-signature-256", "algorithm": "sha256", "encoding": "hex", "prefix": "sha256=", "secretEnv": "GITHUB_WEBHOOK_SECRET" },
+"signature": { "header": "x-hub-signature-256", "algorithm": "sha256", "encoding": "hex", "prefix": "sha256=", "secretEnv": "GITHUB_MERGES_WEBHOOK_SECRET" },
 "dedupe": { "header": "x-github-delivery" }
 ```
 

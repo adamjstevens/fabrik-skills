@@ -17,9 +17,9 @@ Docs: https://code.claude.com/docs/en/routines and https://platform.claude.com/d
 
 | Key | Secret | Value |
 | - | - | - |
-| `LINEAR_WEBHOOK_SECRET` | yes | Linear's signing secret |
-| `CLAUDE_ROUTINE_URL` | no | The fire URL |
-| `CLAUDE_ROUTINE_TOKEN` | yes | The `sk-ant-oat01-…` token |
+| `LINEAR_ROUTINE_WEBHOOK_SECRET` | yes | Linear's signing secret |
+| `LINEAR_ROUTINE_FIRE_URL` | no | The fire URL |
+| `LINEAR_ROUTINE_TOKEN` | yes | The `sk-ant-oat01-…` token |
 
 Set the secrets as SKILL.md › Secret values describes: pipe them into `fabrik env set` if you can, or send the `set_env_var` link. Use a separate routine for Preview if they don't want test runs to start real sessions, or keep `fire_routine` switched off while testing.
 
@@ -27,23 +27,23 @@ Set the secrets as SKILL.md › Secret values describes: pipe them into `fabrik 
 
 ```json
 [
-  { "op": "add_action", "type": "listener", "name": "linear_issue",
+  { "op": "add_action", "type": "listener", "name": "Linear Issue",
     "config": {
-      "signature": { "header": "linear-signature", "algorithm": "sha256", "encoding": "hex", "secretEnv": "LINEAR_WEBHOOK_SECRET" },
+      "signature": { "header": "linear-signature", "algorithm": "sha256", "encoding": "hex", "secretEnv": "LINEAR_ROUTINE_WEBHOOK_SECRET" },
       "dedupe": { "header": "linear-delivery" },
       "conditions": { "kind": "group", "combinator": "and", "items": [
         { "kind": "check", "left": "{{ linear_issue.body.type }}", "operator": "eq", "right": "Issue" },
         { "kind": "group", "combinator": "or", "items": [
           { "kind": "check", "left": "{{ linear_issue.body.action }}", "operator": "eq", "right": "create" },
           { "kind": "check", "left": "{{ linear_issue.body.action }}", "operator": "eq", "right": "update" } ] } ] } } },
-  { "op": "add_action", "type": "liquid", "name": "build_prompt", "after": "linear_issue",
+  { "op": "add_action", "type": "liquid", "name": "Build Prompt", "after": "linear_issue",
     "config": { "template": "Linear issue {{ linear_issue.body.data.identifier }} was {{ linear_issue.body.action }}d.\nTitle: {{ linear_issue.body.data.title }}\nURL: {{ linear_issue.body.url }}\n\n{{ linear_issue.body.data.description | default: \"(no description)\" | truncate: 20000 }}" } },
-  { "op": "add_action", "type": "http", "name": "fire_routine", "after": "build_prompt",
+  { "op": "add_action", "type": "http", "name": "Fire Routine", "after": "build_prompt",
     "config": {
       "method": "POST",
-      "url": "{{ env.CLAUDE_ROUTINE_URL }}",
+      "url": "{{ env.LINEAR_ROUTINE_FIRE_URL }}",
       "headers": [
-        { "key": "Authorization", "value": "Bearer {{ env.CLAUDE_ROUTINE_TOKEN }}" },
+        { "key": "Authorization", "value": "Bearer {{ env.LINEAR_ROUTINE_TOKEN }}" },
         { "key": "anthropic-version", "value": "2023-06-01" } ],
       "body": { "mode": "json", "template": { "text": "{{ build_prompt.text }}" } } } }
 ]
@@ -53,7 +53,7 @@ Check field names against `get_reference` topic `actions` before sending; the sc
 
 ## Narrowing it
 
-- **Only issues with a label:** add a check `linear_issue.body.data.labelIds contains {{ env.CLAUDE_LABEL_ID }}`.
+- **Only issues with a label:** add a check `linear_issue.body.data.labelIds contains {{ env.LINEAR_ROUTINE_LABEL_ID }}`.
 - **Only when the label was just added:** also check that `linear_issue.body.updatedFrom.labelIds` does not contain it.
 - **Only real changes:** updates fire for any field. Check `updatedFrom` has the fields you care about (`title`, `description`, `stateId`).
 - **One session per issue at a time:** set the listener's ordering key to `{{ linear_issue.body.data.id }}`.

@@ -25,14 +25,21 @@ Read [references/building.md](references/building.md) before the first `edit_gra
 
 1. `get_reference` with topic `overview` if you haven't used Fabrik in this session.
 2. `create_workflow` (new) or `create_branch` (existing). Never edit `main`.
-3. `list_env_vars`, then `set_env_var` for each key the workflow needs. For agent-mode LLM calls, `list_connectors` for connector IDs; if one is missing, give the person the `addConnector` link, since connectors need a person to sign in. Set secret values the way [Secret values](#secret-values) describes, so they never pass through the chat.
-4. `edit_graph` to add the listener and actions in one call. Use `get_reference` topic `actions` for config fields.
+3. `list_env_vars`, then `set_env_var` for each key the workflow needs, named as [Naming](#naming) describes. For agent-mode LLM calls, `list_connectors` for connector IDs; if one is missing, give the person the `addConnector` link, since connectors need a person to sign in. Set secret values the way [Secret values](#secret-values) describes, so they never pass through the chat.
+4. `edit_graph` to add the listener and actions in one call, with Title Case names ([Naming](#naming)). Use `get_reference` topic `actions` for config fields.
 5. `set_action_enabled` off for actions with side effects (posting, creating, triggering) unless the person wants them to fire during tests.
 6. Test: `send_test_request` with a realistic payload from the sender's docs, or, once real traffic exists, `list_events` on the listener with `source: production` and `replay_event` one onto the branch.
 7. Read the execution that comes back. Every event shows its input, output, error and warnings. Fix with `edit_graph` and run again. Use `render_liquid` to try a template against real data before saving it.
 8. Switch side effects back on and run once end to end if the person agrees.
 9. `review_merge`, show the person what changes and any blocking checks, and merge with `merge_branch` and `confirm: true` only after they say yes. If `review_merge`'s `review.status` is `needs_owner_approval` or `changes_requested`, the workflow has an owner who isn't the person and merging needs the owner's approval: `merge_branch` merges nothing and answers `status: "blocked"` with the reason. Pass `ask` (emails) to ask the owner or others to review (no `confirm` needed). Tell the person who was asked, and call `merge_branch` again once `review.status` is `ready`.
 10. Give the person the listener URL to paste into the sender (from `get_workflow`), with the signing secret steps from [references/senders.md](references/senders.md).
+
+## Naming
+
+- **Actions** get short Title Case names with spaces: `Linear Issue`, `Build Prompt`, `Fire Routine`. The editor shows the name, and Fabrik derives the slug that Liquid reads from it (`Build Prompt` → `{{ build_prompt.text }}`). Never pass a snake_case slug as the name.
+- **Env var keys are shared by every workflow in the organisation.** When a value belongs to one workflow, put that workflow in the key: `<WORKFLOW>_<THING>`, such as `LINEAR_ROUTINE_FIRE_URL`, `LINEAR_ROUTINE_TOKEN` and `LINEAR_ROUTINE_WEBHOOK_SECRET`. That covers signing secrets, fire URLs and their tokens, Slack incoming webhook URLs, and channel, label or team IDs. A generic key like `CLAUDE_ROUTINE_URL` clashes with the next workflow that fires a routine.
+- Keep a plain key only for a credential several workflows share on purpose, such as `ANTHROPIC_API_KEY` or the org's own `STRIPE_API_KEY`.
+- Check `list_env_vars` before adding a key. If it exists and `usedBy` names other workflows, reuse it only when it's the same credential. Otherwise pick a more specific key; never overwrite someone else's value.
 
 ## Secret values
 
