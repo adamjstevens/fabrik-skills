@@ -28,7 +28,7 @@ Set the secrets as SKILL.md › Secret values describes: pipe them into `fabrik 
   { "op": "add_action", "type": "listener", "name": "stripe",
     "config": {
       "conditions": { "kind": "group", "combinator": "and", "items": [
-        { "kind": "check", "left": "stripe.body.type", "operator": "eq", "right": "invoice.payment_failed" } ] } } },
+        { "kind": "check", "left": "{{ stripe.body.type }}", "operator": "eq", "right": "invoice.payment_failed" } ] } } },
   { "op": "add_action", "type": "http", "name": "fetch_event", "after": "stripe",
     "config": {
       "method": "GET",

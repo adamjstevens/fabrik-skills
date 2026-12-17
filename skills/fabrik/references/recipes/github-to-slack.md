@@ -29,9 +29,9 @@ Set the secrets as SKILL.md › Secret values describes: pipe them into `fabrik 
       "signature": { "header": "x-hub-signature-256", "algorithm": "sha256", "encoding": "hex", "prefix": "sha256=", "secretEnv": "GITHUB_WEBHOOK_SECRET" },
       "dedupe": { "header": "x-github-delivery" },
       "conditions": { "kind": "group", "combinator": "and", "items": [
-        { "kind": "check", "left": "github.headers.x_github_event", "operator": "eq", "right": "pull_request" },
-        { "kind": "check", "left": "github.body.action", "operator": "eq", "right": "closed" },
-        { "kind": "check", "left": "github.body.pull_request.merged", "operator": "eq", "right": "true" } ] } } },
+        { "kind": "check", "left": "{{ github.headers.x_github_event }}", "operator": "eq", "right": "pull_request" },
+        { "kind": "check", "left": "{{ github.body.action }}", "operator": "eq", "right": "closed" },
+        { "kind": "check", "left": "{{ github.body.pull_request.merged }}", "operator": "eq", "right": "true" } ] } } },
   { "op": "add_action", "type": "http", "name": "post_slack", "after": "github",
     "config": {
       "method": "POST",

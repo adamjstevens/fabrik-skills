@@ -32,10 +32,10 @@ Set the secrets as SKILL.md › Secret values describes: pipe them into `fabrik 
       "signature": { "header": "linear-signature", "algorithm": "sha256", "encoding": "hex", "secretEnv": "LINEAR_WEBHOOK_SECRET" },
       "dedupe": { "header": "linear-delivery" },
       "conditions": { "kind": "group", "combinator": "and", "items": [
-        { "kind": "check", "left": "linear_issue.body.type", "operator": "eq", "right": "Issue" },
+        { "kind": "check", "left": "{{ linear_issue.body.type }}", "operator": "eq", "right": "Issue" },
         { "kind": "group", "combinator": "or", "items": [
-          { "kind": "check", "left": "linear_issue.body.action", "operator": "eq", "right": "create" },
-          { "kind": "check", "left": "linear_issue.body.action", "operator": "eq", "right": "update" } ] } ] } } },
+          { "kind": "check", "left": "{{ linear_issue.body.action }}", "operator": "eq", "right": "create" },
+          { "kind": "check", "left": "{{ linear_issue.body.action }}", "operator": "eq", "right": "update" } ] } ] } } },
   { "op": "add_action", "type": "liquid", "name": "build_prompt", "after": "linear_issue",
     "config": { "template": "Linear issue {{ linear_issue.body.data.identifier }} was {{ linear_issue.body.action }}d.\nTitle: {{ linear_issue.body.data.title }}\nURL: {{ linear_issue.body.url }}\n\n{{ linear_issue.body.data.description | default: \"(no description)\" | truncate: 20000 }}" } },
   { "op": "add_action", "type": "http", "name": "fire_routine", "after": "build_prompt",

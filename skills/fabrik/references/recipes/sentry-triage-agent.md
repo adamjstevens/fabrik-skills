@@ -32,8 +32,8 @@ Replace `con_sentry` and `con_linear` with the IDs from `list_connectors`.
     "config": {
       "signature": { "header": "sentry-hook-signature", "algorithm": "sha256", "encoding": "hex", "secretEnv": "SENTRY_CLIENT_SECRET" },
       "conditions": { "kind": "group", "combinator": "and", "items": [
-        { "kind": "check", "left": "sentry.headers.sentry_hook_resource", "operator": "eq", "right": "issue" },
-        { "kind": "check", "left": "sentry.body.action", "operator": "eq", "right": "created" } ] } } },
+        { "kind": "check", "left": "{{ sentry.headers.sentry_hook_resource }}", "operator": "eq", "right": "issue" },
+        { "kind": "check", "left": "{{ sentry.body.action }}", "operator": "eq", "right": "created" } ] } } },
   { "op": "add_action", "type": "llm", "name": "triage", "after": "sentry",
     "config": {
       "provider": "anthropic", "model": "claude-sonnet-5-5", "apiKeyEnv": "ANTHROPIC_API_KEY",

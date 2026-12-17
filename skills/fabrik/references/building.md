@@ -45,13 +45,13 @@ One call, all or nothing. Later ops can refer to actions added earlier by their 
 
 ```json
 { "mode": "checks", "group": { "kind": "group", "combinator": "and", "items": [
-  { "kind": "check", "left": "linear_issue.body.type", "operator": "eq", "right": "Issue" },
+  { "kind": "check", "left": "{{ linear_issue.body.type }}", "operator": "eq", "right": "Issue" },
   { "kind": "group", "combinator": "or", "items": [
-    { "kind": "check", "left": "linear_issue.body.action", "operator": "eq", "right": "create" },
-    { "kind": "check", "left": "linear_issue.body.action", "operator": "eq", "right": "update" } ] } ] } }
+    { "kind": "check", "left": "{{ linear_issue.body.action }}", "operator": "eq", "right": "create" },
+    { "kind": "check", "left": "{{ linear_issue.body.action }}", "operator": "eq", "right": "update" } ] } ] } }
 ```
 
-- `left` is a Liquid expression without braces and keeps its type, so `contains` on an array checks membership.
+- `left` is one `{{ }}` tag with nothing around it, such as `"{{ linear.body.data.labelIds }}"`. It keeps its type, so `contains` on an array checks membership. Bare expressions without braces still work, but write braces.
 - `right` is a Liquid template: `"{{ env.CLAUDE_LABEL_ID }}"`.
 - Put filters that decide whether anything should run on the listener (`config.conditions`), so filtered requests are logged and never queued. Use a Condition action to branch mid-flow.
 - `judgement` mode asks an LLM: `{ "mode": "judgement", "provider": "anthropic", "model": "claude-haiku-5-5", "apiKeyEnv": "ANTHROPIC_API_KEY", "question": "Is this a bug report? {{ issue.body.data.description }}" }`.
