@@ -16,7 +16,7 @@
 
 ## edit_graph
 
-One call, all or nothing. Later ops can refer to actions added earlier by their slug.
+One call, all or nothing. Later ops can refer to actions added earlier by their slug. A call that adds actions lays out the whole graph, so never set positions; a person's own arrangement on that branch is replaced, so tell them when you add to a graph they've arranged.
 
 ```json
 {
