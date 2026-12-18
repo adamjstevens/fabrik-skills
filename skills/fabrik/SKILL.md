@@ -1,6 +1,6 @@
 ---
 name: fabrik
-description: Decide whether one service's event can trigger an action in another, and build it with Fabrik, a webhook workflow tool. Use when someone asks "when X happens, can we do Y?", "can we start a Claude scheduled task when a Linear issue is created or updated?", "is there a way to post to Slack whenever a Stripe payment fails?", "can GitHub stars call our API?", or any question about connecting one app's events to another app, API, LLM step or AI agent that uses tools in other apps through MCP, even if Fabrik isn't named. Also use to build, test, debug, merge or roll back a Fabrik workflow, set Fabrik environment variables, or read why a Fabrik run failed.
+description: Decide whether one service's event can trigger an action in another, and build it with Fabrik, a webhook workflow tool. Use when someone asks "when X happens, can we do Y?", "can we start a Claude scheduled task when a Linear issue is created or updated?", "is there a way to post to Slack whenever a Stripe payment fails?", "can GitHub stars call our API?", "can we post a digest to Slack every weekday morning?", or any question about connecting one app's events to another app, API, LLM step or AI agent that uses tools in other apps through MCP, even if Fabrik isn't named. Also use to build, test, debug, merge or roll back a Fabrik workflow, set Fabrik environment variables, or read why a Fabrik run failed.
 ---
 
 # Fabrik
@@ -13,7 +13,7 @@ The `fabrik` MCP server (`https://app.fbrk.cloud/api/mcp`) does everything below
 
 Work through these before saying yes. Read [references/feasibility.md](references/feasibility.md) for the details and the common senders.
 
-1. **Does X send a webhook?** Fabrik only starts from incoming HTTP requests. If X can only be polled, or the trigger is a schedule, Fabrik can't start it in v1. Say so and suggest what could (a native integration in X, a scheduler that calls a Fabrik URL, or X's own automation features).
+1. **What starts it?** Fabrik starts from an incoming webhook (a listener) or a schedule (a pulse: every N minutes, hours or days, or a cron expression in a timezone). If X has no webhooks, a pulse can call X's API on a schedule, but runs keep no state, so it can't tell new items from ones it has seen. Say so, and suggest a webhook from X or X's own automation when only new items matter.
 2. **Can the event be told apart?** Most senders post many event types to one URL. Name the field that identifies the event (Linear: `type` and `action`; GitHub: the `x-github-event` header and `action`). Fabrik filters with listener conditions.
 3. **Can Y be done with HTTP calls or an LLM step?** Any REST or GraphQL API with a token works. Note the auth (Bearer, Basic, a custom header) and that the key goes in an env var. If Y needs judgement across several lookups or actions in other apps ("find the matching issue and link it"), an agent-mode LLM call can do it with connector tools. Check `list_connectors` for the MCP servers the organisation has, or say which one they'd need to add.
 4. **Anything that doesn't fit?** Waits longer than 15 minutes, loops over unbounded lists, or returning Y's result in the webhook response. Say what changes.
@@ -76,4 +76,4 @@ Keep a secret's value out of the conversation. Pick the first way that works:
 - [references/building.md](references/building.md): actions, Liquid, conditions, agent mode and `edit_graph` patterns.
 - [references/testing.md](references/testing.md): testing and debugging runs.
 - [references/senders.md](references/senders.md): signatures, delivery IDs and event fields per sender.
-- Recipes: [Linear → Claude scheduled task](references/recipes/linear-to-claude-routine.md), [GitHub → Slack](references/recipes/github-to-slack.md), [Stripe → HTTP](references/recipes/stripe-to-http.md), [Sentry → triage agent](references/recipes/sentry-triage-agent.md).
+- Recipes: [Weekday digest → Slack](references/recipes/scheduled-digest.md), [Linear → Claude scheduled task](references/recipes/linear-to-claude-routine.md), [GitHub → Slack](references/recipes/github-to-slack.md), [Stripe → HTTP](references/recipes/stripe-to-http.md), [Sentry → triage agent](references/recipes/sentry-triage-agent.md).

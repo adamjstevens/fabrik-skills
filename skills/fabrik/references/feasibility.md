@@ -3,18 +3,19 @@
 ## The shape Fabrik runs
 
 ```
-webhook listener → [liquid transform | condition | llm call]* → http request(s)
+(webhook listener | pulse) → [liquid transform | condition | llm call]* → http request(s)
 ```
 
-- **Triggers:** incoming HTTP requests only. Each listener has its own URL, `https://webhooks.fbrk.cloud/<org>/<wh_…>`. A workflow can have several listeners.
+- **Triggers:** incoming HTTP requests, or a schedule. Each listener has its own URL, `https://webhooks.fbrk.cloud/<org>/<wh_…>`. A pulse fires every N minutes, hours or days (lined up with UTC), or on a five-field cron expression in a timezone, within about a minute of its time; one minute is the finest. Pulses fire on production (and the initial branch before v1), not on other branches. A workflow can have several listeners and pulses.
 - **Steps:** Liquid transforms (reshape to text or JSON), conditions (deterministic checks or an LLM yes/no), LLM calls (Anthropic or Google, with the org's own key, text or JSON-schema output; in agent mode they call connector tools in a loop) and HTTP requests (any method, JSON, form or raw body, Bearer, Basic or custom-header auth).
 - **Flow:** a DAG. Paths fan out and run in parallel. Conditions route on `true` and `false`. There is no join, loop or wait.
-- **Cost:** $0.40 per 1,000 actions after 2,500 free each month. Every action that runs counts once, whatever its type, so a listener → Liquid → HTTP Request workflow is 3 actions per request. Free: retries, disabled actions, and requests that never run (filtered, duplicate, rejected, rate-limited, unpaid). LLM Calls use the organisation's own key, so the provider bills those tokens directly. An agent-mode LLM call counts once per turn (each model request), up to Max turns (at most 100).
+- **Cost:** $0.40 per 1,000 actions after 2,500 free each month. Every action that runs counts once, whatever its type, so a listener → Liquid → HTTP Request workflow is 3 actions per request, and a pulse counts like a listener. Free: retries, disabled actions, and requests that never run (filtered, duplicate, rejected, rate-limited, unpaid). LLM Calls use the organisation's own key, so the provider bills those tokens directly. An agent-mode LLM call counts once per turn (each model request), up to Max turns (at most 100).
 
 ## Yes, with notes
 
 | Want | How |
 | - | - |
+| "Every morning", "every 5 minutes", "weekdays at 9" | A pulse. Interval for every N minutes, hours or days; cron with a timezone for a local time of day. |
 | React only to some events | Listener conditions on the payload or headers. Filtered requests are logged, nothing runs. |
 | Only react to a specific change ("when the status changes to Done") | Condition on the new value and on the sender's "previous values" field (Linear `updatedFrom`, GitHub `changes`). |
 | Call an API that needs data from another API first | Two HTTP actions in sequence; the second reads `{{ first.body.… }}`. |
@@ -29,12 +30,13 @@ webhook listener → [liquid transform | condition | llm call]* → http request
 
 | Want | Why not | Suggest |
 | - | - | - |
-| "Every morning", "every 5 minutes" | No schedules or polling | A scheduler (cron, a Claude scheduled task, GitHub Actions) POSTing to a listener URL |
-| "Check X until it's ready" | No loops or long waits | The sender's own "ready" webhook, or a scheduler |
+| "Every 10 seconds" | Pulses fire at most once a minute | A webhook from the source |
+| "Only the new items since last time" | Runs keep no state between them | A webhook from the source, or a target that ignores duplicates (an idempotency key, an upsert) |
+| "Check X until it's ready" | No loops or long waits | The sender's own "ready" webhook. A pulse can check X every few minutes and act when it is ready, but it acts again on every check after that |
 | "Wait 2 days, then…" | Runs time out after 15 minutes | Schedule the follow-up in the target app |
 | "For each item in the list, call…" | No per-item fan-out yet | A target API that accepts a batch, or a Liquid transform building one request |
 | "Reply to the webhook with the result" | Responses are fixed per listener | Have the workflow call back to the sender's API instead |
-| A sender with no webhooks | Nothing to start the run | That app's own automation, or a scheduler |
+| A sender with no webhooks | Nothing pushes an event | A pulse that calls its API on a schedule, if acting on the same data again is fine; otherwise that app's own automation |
 | An agent with local tools, stdio MCP servers or a sandbox | Connectors are remote MCP servers over Streamable HTTP only | A hosted MCP server, or an HTTP action to the service's API |
 | An agent that runs for more than a few minutes | Agent runs time out (5 minutes by default) inside the 15-minute run limit | Split the work, or trigger a Claude scheduled task ([recipe](recipes/linear-to-claude-routine.md)) |
 

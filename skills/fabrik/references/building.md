@@ -6,6 +6,7 @@
 
 - Name actions in Title Case with spaces, such as `Linear Issue` or `Build Prompt`. The editor shows the name. Fabrik derives the slug from it, and the slug is how Liquid reads the output: `Build Prompt` → `{{ build_prompt.text }}`. Never pass a snake_case slug as the name. `after`, `connect` and `update_action` take the slug.
 - The listener's slug reads the incoming request: `{{ linear_issue.body.data.title }}`, `{{ linear_issue.headers.linear_event }}`.
+- A pulse's slug reads its tick: `{{ every_morning.scheduled_at }}` and `fired_at`, ISO 8601 UTC strings.
 - Outputs: HTTP `{ status, headers, body }`; LLM text `{ text }` or the JSON object (agent mode adds `turns` and `stop_reason`); Liquid text `{ text }` or the JSON object; condition `{ result, reason? }`.
 - Env vars: `{{ env.KEY }}`. Run data: `{{ execution.mode }}`, `{{ workflow.name }}`.
 - An action only sees its ancestors. Referencing an action on another path renders empty with a warning.
@@ -40,6 +41,20 @@ One call, all or nothing. Later ops can refer to actions added earlier by their 
 - Edges from a condition need `"handle": "true"` or `"false"`, in `connect` or `add_action`.
 - Pass `updated_at` from `get_graph` when the person may also be editing in the app.
 - The result lists problems. Fix errors; warnings about lineage usually mean a reference to an action on another path.
+
+## Pulse
+
+A root action that starts runs on a schedule. Nothing connects into it.
+
+```json
+{ "op": "add_action", "type": "pulse", "name": "Every Morning",
+  "config": { "mode": "cron", "expression": "0 9 * * 1-5", "timezone": "Australia/Sydney" } }
+```
+
+- `mode: "interval"`: `{ "every": 15, "unit": "minutes" | "hours" | "days" }`, lined up with UTC (every day fires at 00:00 UTC). New pulses default to every hour.
+- `mode: "cron"`: five fields (minute hour day-of-month month day-of-week) and an IANA `timezone` (default `UTC`). Use it for a local time of day.
+- It fires on production after merging, and on the initial branch before v1. On other branches, test with `replay_event` on the pulse (any kind fires once now).
+- Ticks that can't run are skipped, not caught up: pulse or deployment off, workflow archived, billing paused, or the previous pulse run still queued.
 
 ## Conditions
 
