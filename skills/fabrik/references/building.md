@@ -72,6 +72,24 @@ A root action that starts runs on a schedule. Nothing connects into it.
 - `config.rateLimit`: `{ "requests": 60, "windowSeconds": 60, "overLimit": "queue" }`. `overLimit` is `reject` by default (429, nothing runs). `queue` accepts everything and spaces out the runs. Use it when the sender doesn't retry or the target API has its own limit.
 - `judgement` mode asks an LLM: `{ "mode": "judgement", "provider": "anthropic", "model": "claude-haiku-5-5", "apiKeyEnv": "ANTHROPIC_API_KEY", "question": "Is this a bug report? {{ issue.body.data.description }}" }`.
 
+## Distinct and Meter
+
+Mid-flow actions that keep state per workflow, per branch (or main), per action and per key. Test runs count against the branch's state, so replaying the same event repeatedly makes it a repeat. Each run counts as one billable action, stopped or not. Full details: `get_reference` topic `throughput`.
+
+```json
+{ "op": "add_action", "type": "distinct", "name": "Once Per Issue", "after": "linear_issue",
+  "config": { "key": "{{ linear_issue.body.data.id }}", "limit": 1, "windowSeconds": 86400 } }
+```
+
+- Distinct output: `{ key, count, repeat, first_seen_at }`. Passing events go out plain edges. Repeats stop with a warning, unless `allowRepeats: true`; then connect a second edge with `handle: "repeat"` (turn allowRepeats on first, or edit_graph refuses the edge).
+
+```json
+{ "op": "add_action", "type": "meter", "name": "Pace Linear", "after": "build_prompt",
+  "config": { "requests": 5, "windowSeconds": 60, "overLimit": "queue", "maxWaitSeconds": 120 } }
+```
+
+- Meter output: `{ waited_ms }`. `queue` waits inside the run for a slot, never past the 15-minute run limit; `drop` stops at once. A stopped event emits nothing and carries a warning. Optional `key` (Liquid) gives each value its own limit.
+
 ## HTTP
 
 - `failOnNon2xx` defaults to true. Set `settings.onError: "emit"` to handle failures downstream with `{{ slug.error.message }}` and `{{ slug.status }}`.

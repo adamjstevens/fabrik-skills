@@ -24,7 +24,8 @@
 | Do two things at once | Two edges out of the same action. |
 | Keep per-entity order | Listener ordering key, e.g. `{{ linear_issue.body.data.id }}`. |
 | Ignore duplicate deliveries | Listener dedupe on the sender's delivery ID header. |
-| Smooth out bursts, or stay under a downstream API's limit | Listener `rateLimit` with `overLimit: "queue"`: every request is accepted, and at most `requests` runs start per window, in order. Requests that would wait over 24 hours are turned away. |
+| Smooth out bursts, or stay under a downstream API's limit | Whole runs: listener `rateLimit` with `overLimit: "queue"` (every request is accepted, at most `requests` runs start per window, in order; over 24 hours of backlog is turned away). One step: a **Meter** before the HTTP request, queueing (up to the 15-minute run limit) or dropping, optionally per key such as per customer. |
+| Run once per thing when the sender fires several updates ("only the first update per issue today") | A **Distinct** keyed on the entity, e.g. `{{ linear.body.data.id }}`: the first N per key in a window (up to 7 days) pass; repeats stop, or go out a `repeat` path with `allowRepeats`. |
 | Answer a verification challenge | Listener response body with Liquid over the request, e.g. Slack's `{{ listener.body.challenge }}`. |
 
 ## No, in v1
@@ -32,7 +33,7 @@
 | Want | Why not | Suggest |
 | - | - | - |
 | "Every 10 seconds" | Pulses fire at most once a minute | A webhook from the source |
-| "Only the new items since last time" | Runs keep no state between them | A webhook from the source, or a target that ignores duplicates (an idempotency key, an upsert) |
+| "Only the new items since last time" | Runs keep no state of their own. A Distinct remembers keys for up to 7 days, but a pulse run is one event, so it can't pick new items out of a list | A webhook from the source, or a target that ignores duplicates (an idempotency key, an upsert). If each run handles one item (the latest), a Distinct on its ID skips repeats for up to 7 days |
 | "Check X until it's ready" | No loops or long waits | The sender's own "ready" webhook. A pulse can check X every few minutes and act when it is ready, but it acts again on every check after that |
 | "Wait 2 days, then…" | Runs time out after 15 minutes | Schedule the follow-up in the target app |
 | "For each item in the list, call…" | No per-item fan-out yet | A target API that accepts a batch, or a Liquid transform building one request |
