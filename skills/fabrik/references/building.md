@@ -69,6 +69,7 @@ A root action that starts runs on a schedule. Nothing connects into it.
 - `left` is one `{{ }}` tag with nothing around it, such as `"{{ linear.body.data.labelIds }}"`. It keeps its type, so `contains` on an array checks membership. A field without braces fails validation (`invalid_check_field`) and the check fails at run time.
 - `right` is a Liquid template: `"{{ env.LINEAR_ROUTINE_LABEL_ID }}"`.
 - Put filters that decide whether anything should run on the listener (`config.conditions`), so filtered requests are logged and never queued. Use a Condition action to branch mid-flow.
+- `config.rateLimit`: `{ "requests": 60, "windowSeconds": 60, "overLimit": "queue" }`. `overLimit` is `reject` by default (429, nothing runs). `queue` accepts everything and spaces out the runs. Use it when the sender doesn't retry or the target API has its own limit.
 - `judgement` mode asks an LLM: `{ "mode": "judgement", "provider": "anthropic", "model": "claude-haiku-5-5", "apiKeyEnv": "ANTHROPIC_API_KEY", "question": "Is this a bug report? {{ issue.body.data.description }}" }`.
 
 ## HTTP

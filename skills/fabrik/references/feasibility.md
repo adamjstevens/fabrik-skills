@@ -24,6 +24,7 @@
 | Do two things at once | Two edges out of the same action. |
 | Keep per-entity order | Listener ordering key, e.g. `{{ linear_issue.body.data.id }}`. |
 | Ignore duplicate deliveries | Listener dedupe on the sender's delivery ID header. |
+| Smooth out bursts, or stay under a downstream API's limit | Listener `rateLimit` with `overLimit: "queue"`: every request is accepted, and at most `requests` runs start per window, in order. Requests that would wait over 24 hours are turned away. |
 | Answer a verification challenge | Listener response body with Liquid over the request, e.g. Slack's `{{ listener.body.challenge }}`. |
 
 ## No, in v1
