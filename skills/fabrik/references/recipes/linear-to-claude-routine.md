@@ -56,7 +56,7 @@ Check field names against `get_reference` topic `actions` before sending; the sc
 - **Only issues with a label:** add a check `linear_issue.body.data.labelIds contains {{ env.LINEAR_ROUTINE_LABEL_ID }}`.
 - **Only when the label was just added:** also check that `linear_issue.body.updatedFrom.labelIds` does not contain it.
 - **Only real changes:** updates fire for any field. Check `updatedFrom` has the fields you care about (`title`, `description`, `stateId`).
-- **One session per issue at a time:** set the listener's ordering key to `{{ linear_issue.body.data.id }}`.
+- **One session per burst of updates:** add a Distinct after the listener keyed on `{{ linear_issue.body.data.id }}`, so several quick updates to one issue fire one session. Runs start as requests arrive and don't wait for each other.
 
 ## Limits to mention
 

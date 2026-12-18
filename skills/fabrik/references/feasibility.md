@@ -22,9 +22,8 @@
 | Summarise, classify or extract | LLM call, JSON mode with a schema, then use the fields downstream. |
 | Look things up or act across apps with judgement ("find the cause and link the matching issue") | Agent-mode LLM call with connector tools (MCP servers the org has connected), Read or Read & write per connector. Set Max turns to cap cost. |
 | Do two things at once | Two edges out of the same action. |
-| Keep per-entity order | Listener ordering key, e.g. `{{ linear_issue.body.data.id }}`. |
 | Ignore duplicate deliveries | Listener dedupe on the sender's delivery ID header. |
-| Smooth out bursts, or stay under a downstream API's limit | Whole runs: listener `rateLimit` with `overLimit: "queue"` (every request is accepted, at most `requests` runs start per window, in order; over 24 hours of backlog is turned away). One step: a **Meter** before the HTTP request, queueing (up to the 15-minute run limit) or dropping, optionally per key such as per customer. |
+| Smooth out bursts, or stay under a downstream API's limit | A **Meter** before the HTTP request: evenly spaced by default, queueing up to 24 hours (the wait doesn't count against the run's 15 minutes, and other runs keep going) or dropping, optionally per key such as per customer. Listeners have no rate limit. |
 | Run once per thing when the sender fires several updates ("only the first update per issue today") | A **Distinct** keyed on the entity, e.g. `{{ linear.body.data.id }}`: the first N per key in a window (up to 7 days) pass; repeats stop, or go out a `repeat` path with `allowRepeats`. |
 | Answer a verification challenge | Listener response body with Liquid over the request, e.g. Slack's `{{ listener.body.challenge }}`. |
 
@@ -32,10 +31,11 @@
 
 | Want | Why not | Suggest |
 | - | - | - |
+| "Process one issue's events strictly in order" | Every request starts its run at once, and runs aren't ordered once they're going | A Distinct per issue if only the first matters; a Meter per issue (key) spaces them out in arrival order, but their later steps can still finish out of order. A target that tolerates races (upserts, idempotency keys) |
 | "Every 10 seconds" | Pulses fire at most once a minute | A webhook from the source |
 | "Only the new items since last time" | Runs keep no state of their own. A Distinct remembers keys for up to 7 days, but a pulse run is one event, so it can't pick new items out of a list | A webhook from the source, or a target that ignores duplicates (an idempotency key, an upsert). If each run handles one item (the latest), a Distinct on its ID skips repeats for up to 7 days |
 | "Check X until it's ready" | No loops or long waits | The sender's own "ready" webhook. A pulse can check X every few minutes and act when it is ready, but it acts again on every check after that |
-| "Wait 2 days, then…" | Runs time out after 15 minutes | Schedule the follow-up in the target app |
+| "Wait 2 days, then…" | Runs get 15 minutes of work, and only a Meter can wait, for up to 24 hours | Schedule the follow-up in the target app |
 | "For each item in the list, call…" | No per-item fan-out yet | A target API that accepts a batch, or a Liquid transform building one request |
 | "Reply to the webhook with the result" | Responses are fixed per listener | Have the workflow call back to the sender's API instead |
 | A sender with no webhooks | Nothing pushes an event | A pulse that calls its API on a schedule, if acting on the same data again is fine; otherwise that app's own automation |

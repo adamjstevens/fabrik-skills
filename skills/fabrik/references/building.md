@@ -54,7 +54,7 @@ A root action that starts runs on a schedule. Nothing connects into it.
 - `mode: "interval"`: `{ "every": 15, "unit": "minutes" | "hours" | "days" }`, lined up with UTC (every day fires at 00:00 UTC). New pulses default to every hour.
 - `mode: "cron"`: five fields (minute hour day-of-month month day-of-week) and an IANA `timezone` (default `UTC`). Use it for a local time of day.
 - It fires on production after merging, and on the initial branch before v1. On other branches, test with `replay_event` on the pulse (any kind fires once now).
-- Ticks that can't run are skipped, not caught up: pulse or deployment off, workflow archived, billing paused, or the previous pulse run still queued.
+- Ticks that can't run are skipped, not caught up: pulse or deployment off, workflow archived, billing paused, or the previous pulse run still waiting to be retried after a failed start.
 
 ## Conditions
 
@@ -68,8 +68,8 @@ A root action that starts runs on a schedule. Nothing connects into it.
 
 - `left` is one `{{ }}` tag with nothing around it, such as `"{{ linear.body.data.labelIds }}"`. It keeps its type, so `contains` on an array checks membership. A field without braces fails validation (`invalid_check_field`) and the check fails at run time.
 - `right` is a Liquid template: `"{{ env.LINEAR_ROUTINE_LABEL_ID }}"`.
-- Put filters that decide whether anything should run on the listener (`config.conditions`), so filtered requests are logged and never queued. Use a Condition action to branch mid-flow.
-- `config.rateLimit`: `{ "requests": 60, "windowSeconds": 60, "overLimit": "queue" }`. `overLimit` is `reject` by default (429, nothing runs). `queue` accepts everything and spaces out the runs. Use it when the sender doesn't retry or the target API has its own limit.
+- Put filters that decide whether anything should run on the listener (`config.conditions`), so filtered requests are logged and never run. Use a Condition action to branch mid-flow.
+- Listeners have no rate limit or ordering key: every accepted request starts at once, and runs don't wait for each other. Shape throughput with a Meter downstream.
 - `judgement` mode asks an LLM: `{ "mode": "judgement", "provider": "anthropic", "model": "claude-haiku-5-5", "apiKeyEnv": "ANTHROPIC_API_KEY", "question": "Is this a bug report? {{ issue.body.data.description }}" }`.
 
 ## Distinct and Meter
@@ -85,10 +85,10 @@ Mid-flow actions that keep state per workflow, per branch (or main), per action 
 
 ```json
 { "op": "add_action", "type": "meter", "name": "Pace Linear", "after": "build_prompt",
-  "config": { "requests": 5, "windowSeconds": 60, "overLimit": "queue", "maxWaitSeconds": 120 } }
+  "config": { "requests": 5, "windowSeconds": 60, "pace": "even", "overLimit": "queue", "maxWaitSeconds": 120 } }
 ```
 
-- Meter output: `{ waited_ms }`. `queue` waits inside the run for a slot, never past the 15-minute run limit; `drop` stops at once. A stopped event emits nothing and carries a warning. Optional `key` (Liquid) gives each value its own limit.
+- Meter output: `{ waited_ms }`. `pace` is `even` by default (one slot every window / requests, strict arrival order) or `window` (a window's events pass together). `queue` waits for a slot up to 24 hours and maxWaitSeconds; the wait doesn't count against the run's 15 minutes, and other runs keep going. `drop` stops at once. A stopped event emits nothing and carries a warning. Optional `key` (Liquid) gives each value its own limit.
 
 ## HTTP
 
